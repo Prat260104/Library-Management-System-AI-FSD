@@ -1,5 +1,5 @@
 {
-  "name": "hospital-patient-management-api",
+  "name": "library-management-api",
   "version": "1.0.0",
   "main": "server.js",
   "scripts": {
@@ -8,8 +8,8 @@
     "test": "jest"
   },
   "keywords": [
-    "hospital",
-    "patient",
+    "library",
+    "book",
     "management",
     "api",
     "express",
@@ -17,7 +17,7 @@
   ],
   "author": "",
   "license": "ISC",
-  "description": "Hospital Patient Management System Backend API - A REST API for managing hospital patient records",
+  "description": "Library Management System Backend API - A REST API for managing library book records",
   "dependencies": {
     "dotenv": "^17.3.1",
     "express": "^5.2.1",

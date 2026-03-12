@@ -4,7 +4,7 @@ require('dotenv').config();
 // Import required modules
 const express = require('express');
 const connectDB = require('./config/db');
-const patientRoutes = require('./routes/patientRoutes');
+const bookRoutes = require('./routes/bookRoutes');
 const { errorHandler } = require('./middleware/errorMiddleware');
 
 // Create Express app
@@ -38,12 +38,12 @@ app.use(express.urlencoded({ extended: true }));
 app.get('/', (req, res) => {
   res.status(200).json({
     success: true,
-    message: 'Hospital Patient Management API is running'
+    message: 'Library Management API is running'
   });
 });
 
-// Mount patient routes at /patients
-app.use('/patients', patientRoutes);
+// Mount book routes at /books
+app.use('/books', bookRoutes);
 
 // Register error handling middleware (MUST be last in the middleware chain)
 app.use(errorHandler);

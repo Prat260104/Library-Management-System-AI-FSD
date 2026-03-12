@@ -1,4 +1,4 @@
-// Global error handling middleware for the Hospital Patient Management API
+// Global error handling middleware for the Library Management API
 // Handles Mongoose validation errors, cast errors, duplicate key errors, and generic errors
 
 const errorHandler = (err, req, res, next) => {
@@ -20,7 +20,7 @@ const errorHandler = (err, req, res, next) => {
   // Handle Mongoose CastError (invalid ObjectId)
   else if (err.name === 'CastError') {
     statusCode = 400;
-    message = 'Invalid patient ID format';
+    message = 'Invalid ID format';
   }
 
   // Handle MongoDB duplicate key error (code 11000)

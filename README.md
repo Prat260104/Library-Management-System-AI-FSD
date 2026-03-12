@@ -1,320 +1,260 @@
-# Hospital Patient Management System Backend API
+# Library Management System Backend API
 
-A comprehensive REST API for managing hospital patient records, built with Node.js, Express.js, and MongoDB. This backend-only system provides complete CRUD operations with search capabilities, robust validation, and error handling.
+A RESTful API for managing library book records built with Node.js, Express.js, and MongoDB. This system enables library administrators to perform CRUD operations on book records with search capabilities, proper validation, and error handling.
 
 ## Features
 
-- Complete CRUD operations for patient records
-- Advanced search functionality (by name or disease)
-- Automatic patient ID generation
-- Data validation and error handling
-- MongoDB Atlas integration
+- Complete CRUD operations for book management
+- Search books by title or author
+- MongoDB database with Mongoose ODM
+- Input validation and error handling
 - RESTful API design
-- Production-ready deployment configuration
+- CORS enabled for cross-origin requests
 
 ## Technology Stack
 
 - **Runtime**: Node.js
 - **Framework**: Express.js
-- **Database**: MongoDB with Mongoose ODM
-- **Environment Management**: dotenv
+- **Database**: MongoDB with Mongoose
+- **Environment**: dotenv for configuration
 
-## Patient Data Model
+## Book Schema
 
-Each patient record contains the following fields:
+Each book record contains the following fields:
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| _id | ObjectId | Auto-generated | Unique patient identifier |
-| fullName | String | Yes | Patient's full name |
-| email | String | Yes (Unique) | Patient's email address |
-| phoneNumber | String | Yes | Patient's contact number |
-| age | Number | Yes | Patient's age (must be positive) |
-| gender | String | No | Patient's gender (Male, Female, Other) |
-| disease | String | Yes | Diagnosis or disease |
-| doctorAssigned | String | Yes | Assigned doctor's name |
-| admissionDate | Date | No | Date of admission (defaults to current date) |
-| roomNumber | String | No | Hospital room number |
-| patientType | String | No | Inpatient or Outpatient |
-| status | String | No | Admitted or Discharged (default: Admitted) |
-| createdAt | Date | Auto-generated | Record creation timestamp |
-| updatedAt | Date | Auto-generated | Record update timestamp |
+| Field | Type | Required | Unique | Default | Description |
+|-------|------|----------|--------|---------|-------------|
+| _id | ObjectId | Auto | Yes | Auto-generated | Unique book identifier |
+| title | String | Yes | Yes | - | Book title |
+| author | String | Yes | No | - | Author name |
+| isbn | String | Yes | Yes | - | International Standard Book Number |
+| genre | String | Yes | No | - | Book genre/category type |
+| category | String | No | No | - | Additional categorization |
+| publisher | String | Yes | No | - | Publisher name |
+| publicationYear | Number | Yes | No | - | Year of publication |
+| pages | Number | Yes | No | - | Number of pages (min: 1) |
+| availableCopies | Number | No | No | 1 | Available copies (min: 0) |
+| shelfLocation | String | No | No | - | Physical shelf location |
+| circulationReference | String | No | No | 'Circulating' | Circulation status reference |
+| status | String | No | No | 'Available' | Book status: 'Available' or 'Checked Out' |
+| createdAt | Date | Auto | No | Auto | Record creation timestamp |
+| updatedAt | Date | Auto | No | Auto | Record update timestamp |
 
 ## API Endpoints
 
 ### Health Check
+```
+GET /
+```
+Returns API status
 
-**GET /**
-- Description: Check if API is running
-- Response: 200 OK
+**Response (200)**:
 ```json
 {
-  "message": "Hospital Patient Management API is running"
+  "success": true,
+  "message": "Library Management API is running"
 }
 ```
 
-### Register New Patient
+### Create Book
+```
+POST /books
+```
 
-**POST /patients**
-- Description: Create a new patient record
-- Request Body:
+**Request Body**:
 ```json
 {
-  "fullName": "John Doe",
-  "email": "john.doe@example.com",
-  "phoneNumber": "+1234567890",
-  "age": 45,
-  "gender": "Male",
-  "disease": "Hypertension",
-  "doctorAssigned": "Dr. Sarah Smith",
-  "roomNumber": "A-101",
-  "patientType": "Inpatient"
+  "title": "The Great Gatsby",
+  "author": "F. Scott Fitzgerald",
+  "isbn": "978-0-7432-7356-5",
+  "genre": "Fiction",
+  "category": "Classic Literature",
+  "publisher": "Scribner",
+  "publicationYear": 1925,
+  "pages": 180,
+  "availableCopies": 5,
+  "shelfLocation": "A-101"
 }
 ```
-- Success Response: 201 Created
+
+**Response (201)**:
 ```json
 {
   "_id": "507f1f77bcf86cd799439011",
-  "fullName": "John Doe",
-  "email": "john.doe@example.com",
-  "phoneNumber": "+1234567890",
-  "age": 45,
-  "gender": "Male",
-  "disease": "Hypertension",
-  "doctorAssigned": "Dr. Sarah Smith",
-  "admissionDate": "2024-01-15T10:30:00.000Z",
-  "roomNumber": "A-101",
-  "patientType": "Inpatient",
-  "status": "Admitted",
+  "title": "The Great Gatsby",
+  "author": "F. Scott Fitzgerald",
+  "isbn": "978-0-7432-7356-5",
+  "genre": "Fiction",
+  "category": "Classic Literature",
+  "publisher": "Scribner",
+  "publicationYear": 1925,
+  "pages": 180,
+  "availableCopies": 5,
+  "shelfLocation": "A-101",
+  "circulationReference": "Circulating",
+  "status": "Available",
   "createdAt": "2024-01-15T10:30:00.000Z",
-  "updatedAt": "2024-01-15T10:30:00.000Z",
-  "__v": 0
+  "updatedAt": "2024-01-15T10:30:00.000Z"
 }
 ```
 
-### Get All Patients
+### Get All Books
+```
+GET /books
+```
 
-**GET /patients**
-- Description: Retrieve all patient records
-- Success Response: 200 OK
+**Response (200)**:
 ```json
 [
   {
     "_id": "507f1f77bcf86cd799439011",
-    "fullName": "John Doe",
-    "email": "john.doe@example.com",
-    "phoneNumber": "+1234567890",
-    "age": 45,
-    "gender": "Male",
-    "disease": "Hypertension",
-    "doctorAssigned": "Dr. Sarah Smith",
-    "admissionDate": "2024-01-15T10:30:00.000Z",
-    "roomNumber": "A-101",
-    "patientType": "Inpatient",
-    "status": "Admitted",
+    "title": "The Great Gatsby",
+    "author": "F. Scott Fitzgerald",
+    "isbn": "978-0-7432-7356-5",
+    "genre": "Fiction",
+    "publisher": "Scribner",
+    "publicationYear": 1925,
+    "pages": 180,
+    "availableCopies": 5,
+    "status": "Available",
     "createdAt": "2024-01-15T10:30:00.000Z",
-    "updatedAt": "2024-01-15T10:30:00.000Z",
-    "__v": 0
+    "updatedAt": "2024-01-15T10:30:00.000Z"
   }
 ]
 ```
 
-### Get Patient by ID
+### Get Book by ID
+```
+GET /books/:id
+```
 
-**GET /patients/:id**
-- Description: Retrieve a specific patient by ID
-- URL Parameter: `id` - MongoDB ObjectId
-- Success Response: 200 OK
+**Response (200)**:
 ```json
 {
   "_id": "507f1f77bcf86cd799439011",
-  "fullName": "John Doe",
-  "email": "john.doe@example.com",
-  "phoneNumber": "+1234567890",
-  "age": 45,
-  "gender": "Male",
-  "disease": "Hypertension",
-  "doctorAssigned": "Dr. Sarah Smith",
-  "admissionDate": "2024-01-15T10:30:00.000Z",
-  "roomNumber": "A-101",
-  "patientType": "Inpatient",
-  "status": "Admitted",
-  "createdAt": "2024-01-15T10:30:00.000Z",
-  "updatedAt": "2024-01-15T10:30:00.000Z",
-  "__v": 0
+  "title": "The Great Gatsby",
+  "author": "F. Scott Fitzgerald",
+  "isbn": "978-0-7432-7356-5",
+  "genre": "Fiction",
+  "publisher": "Scribner",
+  "publicationYear": 1925,
+  "pages": 180,
+  "status": "Available"
 }
 ```
 
-### Update Patient
-
-**PUT /patients/:id**
-- Description: Update an existing patient record
-- URL Parameter: `id` - MongoDB ObjectId
-- Request Body (partial update allowed):
+**Response (404)**:
 ```json
 {
-  "status": "Discharged",
-  "roomNumber": "B-205"
+  "message": "Book not found"
 }
 ```
-- Success Response: 200 OK
+
+### Update Book
+```
+PUT /books/:id
+```
+
+**Request Body**:
+```json
+{
+  "availableCopies": 3,
+  "status": "Available"
+}
+```
+
+**Response (200)**:
 ```json
 {
   "_id": "507f1f77bcf86cd799439011",
-  "fullName": "John Doe",
-  "email": "john.doe@example.com",
-  "phoneNumber": "+1234567890",
-  "age": 45,
-  "gender": "Male",
-  "disease": "Hypertension",
-  "doctorAssigned": "Dr. Sarah Smith",
-  "admissionDate": "2024-01-15T10:30:00.000Z",
-  "roomNumber": "B-205",
-  "patientType": "Inpatient",
-  "status": "Discharged",
-  "createdAt": "2024-01-15T10:30:00.000Z",
-  "updatedAt": "2024-01-15T14:20:00.000Z",
-  "__v": 0
+  "title": "The Great Gatsby",
+  "author": "F. Scott Fitzgerald",
+  "availableCopies": 3,
+  "status": "Available",
+  "updatedAt": "2024-01-16T14:20:00.000Z"
 }
 ```
 
-### Delete Patient
+### Delete Book
+```
+DELETE /books/:id
+```
 
-**DELETE /patients/:id**
-- Description: Delete a patient record
-- URL Parameter: `id` - MongoDB ObjectId
-- Success Response: 200 OK
+**Response (200)**:
 ```json
 {
-  "message": "Patient deleted successfully"
+  "message": "Book deleted successfully"
 }
 ```
 
-### Search Patients
-
-**GET /patients/search**
-- Description: Search patients by name or disease
-- Query Parameters:
-  - `name` - Search by patient name (case-insensitive partial match)
-  - `disease` - Search by disease (case-insensitive partial match)
-  - Both parameters can be combined for AND logic
-
-**Examples:**
-
-Search by name:
+### Search Books
 ```
-GET /patients/search?name=john
+GET /books/search?title=gatsby
+GET /books/search?author=fitzgerald
+GET /books/search?title=great&author=scott
 ```
 
-Search by disease:
-```
-GET /patients/search?disease=diabetes
-```
-
-Combined search:
-```
-GET /patients/search?name=john&disease=hypertension
-```
-
-- Success Response: 200 OK
+**Response (200)**:
 ```json
 [
   {
     "_id": "507f1f77bcf86cd799439011",
-    "fullName": "John Doe",
-    "email": "john.doe@example.com",
-    "phoneNumber": "+1234567890",
-    "age": 45,
-    "gender": "Male",
-    "disease": "Hypertension",
-    "doctorAssigned": "Dr. Sarah Smith",
-    "admissionDate": "2024-01-15T10:30:00.000Z",
-    "roomNumber": "A-101",
-    "patientType": "Inpatient",
-    "status": "Admitted",
-    "createdAt": "2024-01-15T10:30:00.000Z",
-    "updatedAt": "2024-01-15T10:30:00.000Z",
-    "__v": 0
+    "title": "The Great Gatsby",
+    "author": "F. Scott Fitzgerald",
+    "isbn": "978-0-7432-7356-5",
+    "genre": "Fiction",
+    "status": "Available"
   }
 ]
 ```
 
 ## Error Responses
 
-### 400 Bad Request
-Returned when validation fails or required fields are missing.
-
-**Missing Required Fields:**
+### Validation Error (400)
 ```json
 {
-  "success": false,
-  "message": "Validation failed",
+  "message": "Book validation failed",
   "errors": {
-    "fullName": "Full name is required",
-    "email": "Email is required"
+    "title": "Book title is required",
+    "isbn": "ISBN is required"
   }
 }
 ```
 
-**Duplicate Email:**
+### Duplicate Error (400)
 ```json
 {
-  "success": false,
-  "message": "Email already exists"
+  "message": "E11000 duplicate key error: isbn already exists"
 }
 ```
 
-**Invalid Data:**
+### Not Found (404)
 ```json
 {
-  "success": false,
-  "message": "Validation failed",
-  "errors": {
-    "age": "Age must be a positive number"
-  }
+  "message": "Book not found"
 }
 ```
 
-**Missing Search Parameters:**
+### Server Error (500)
 ```json
 {
-  "message": "Please provide name or disease parameter for search"
+  "message": "Internal server error"
 }
 ```
 
-### 404 Not Found
-Returned when a patient with the specified ID doesn't exist.
-
-```json
-{
-  "message": "Patient not found"
-}
-```
-
-### 500 Internal Server Error
-Returned when an unexpected server error occurs.
-
-```json
-{
-  "success": false,
-  "message": "Internal server error",
-  "error": "Error details"
-}
-```
-
-## Local Development Setup
+## Installation and Setup
 
 ### Prerequisites
 - Node.js (v14 or higher)
-- MongoDB Atlas account (or local MongoDB installation)
+- MongoDB Atlas account or local MongoDB installation
 - Git
 
-### Installation Steps
+### Local Development Setup
 
 1. **Clone the repository**
 ```bash
 git clone <repository-url>
-cd hospital-patient-management-api
+cd library-management-api
 ```
 
 2. **Install dependencies**
@@ -327,314 +267,201 @@ npm install
 Create a `.env` file in the root directory:
 ```env
 PORT=5001
-MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/hospital_db?retryWrites=true&w=majority
+MONGODB_URI=mongodb://localhost:27017/library_management
 ```
 
-Replace `username`, `password`, and `cluster` with your MongoDB Atlas credentials.
+For MongoDB Atlas:
+```env
+PORT=5001
+MONGODB_URI=mongodb+srv://<username>:<password>@cluster.mongodb.net/library_management?retryWrites=true&w=majority
+```
 
-4. **Run the server**
-
-Development mode (with auto-restart):
+4. **Start the development server**
 ```bash
 npm run dev
 ```
 
-Production mode:
+The API will be available at `http://localhost:5001`
+
+5. **Start the production server**
 ```bash
 npm start
 ```
 
-The server will start on `http://localhost:5001`
-
 ## MongoDB Atlas Setup
 
-1. **Create MongoDB Atlas Account**
-   - Go to [MongoDB Atlas](https://www.mongodb.com/cloud/atlas)
-   - Sign up for a free account
+1. Create a free account at [MongoDB Atlas](https://www.mongodb.com/cloud/atlas)
+2. Create a new cluster
+3. Create a database user with username and password
+4. Whitelist your IP address (or use 0.0.0.0/0 for all IPs)
+5. Get your connection string from "Connect" → "Connect your application"
+6. Replace `<username>`, `<password>`, and database name in the connection string
+7. Add the connection string to your `.env` file
 
-2. **Create a Cluster**
-   - Click "Build a Database"
-   - Choose the free tier (M0)
-   - Select your preferred cloud provider and region
-   - Click "Create Cluster"
+## Deployment to Render
 
-3. **Configure Database Access**
-   - Go to "Database Access" in the left sidebar
-   - Click "Add New Database User"
-   - Create a username and password
-   - Grant "Read and write to any database" privileges
-   - Click "Add User"
-
-4. **Configure Network Access**
-   - Go to "Network Access" in the left sidebar
-   - Click "Add IP Address"
-   - Click "Allow Access from Anywhere" (0.0.0.0/0) for development
-   - Click "Confirm"
-
-5. **Get Connection String**
-   - Go to "Database" in the left sidebar
-   - Click "Connect" on your cluster
-   - Choose "Connect your application"
-   - Copy the connection string
-   - Replace `<password>` with your database user password
-   - Replace `<dbname>` with `hospital_db` (or your preferred database name)
-
-6. **Update .env file**
-   - Paste the connection string into your `.env` file as `MONGODB_URI`
-
-## Render Deployment
-
-### Prerequisites
-- GitHub account
-- Render account (free tier available)
-- MongoDB Atlas cluster (configured as above)
-
-### Deployment Steps
-
-1. **Push Code to GitHub**
+1. **Push code to GitHub**
 ```bash
 git init
 git add .
 git commit -m "Initial commit"
-git branch -M main
 git remote add origin <your-github-repo-url>
 git push -u origin main
 ```
 
-2. **Create Render Web Service**
-   - Go to [Render Dashboard](https://dashboard.render.com/)
-   - Click "New +" and select "Web Service"
+2. **Deploy on Render**
+   - Go to [Render](https://render.com)
+   - Click "New +" → "Web Service"
    - Connect your GitHub repository
    - Configure the service:
-     - **Name**: hospital-patient-management-api
+     - **Name**: library-management-api
      - **Environment**: Node
      - **Build Command**: `npm install`
      - **Start Command**: `npm start`
-     - **Plan**: Free
-
-3. **Configure Environment Variables**
-   - In the Render dashboard, go to "Environment"
-   - Add the following environment variables:
-     - `PORT`: 5001
+   - Add environment variables:
      - `MONGODB_URI`: Your MongoDB Atlas connection string
-   - Click "Save Changes"
+     - `PORT`: 5001 (or leave default)
+   - Click "Create Web Service"
 
-4. **Deploy**
-   - Render will automatically deploy your application
-   - Wait for the build and deployment to complete
-   - Your API will be available at: `https://your-service-name.onrender.com`
-
-5. **Test Deployment**
-   - Visit `https://your-service-name.onrender.com/` to check the health endpoint
-   - Use Postman to test other endpoints with the production URL
-
-### Important Notes
-- Free tier services on Render may spin down after inactivity
-- First request after inactivity may take 30-60 seconds to respond
-- For production use, consider upgrading to a paid plan
-
-## Environment Variables
-
-| Variable | Description | Example |
-|----------|-------------|---------|
-| PORT | Server port number | 5001 |
-| MONGODB_URI | MongoDB connection string | mongodb+srv://user:pass@cluster.mongodb.net/hospital_db |
+3. **Access your deployed API**
+   - Your API will be available at: `https://your-app-name.onrender.com`
 
 ## Testing with Postman
 
-### Setup Postman Collection
+### Import Collection
 
-1. **Create a new collection** named "Hospital Patient Management API"
+Create a new Postman collection with the following requests:
 
-2. **Set up environment variables** in Postman:
-   - `base_url`: `http://localhost:5001` (for local testing)
-   - `base_url`: `https://your-service.onrender.com` (for production testing)
+1. **Health Check**
+   - Method: GET
+   - URL: `{{base_url}}/`
 
-3. **Create requests for each endpoint:**
+2. **Create Book**
+   - Method: POST
+   - URL: `{{base_url}}/books`
+   - Body (JSON):
+   ```json
+   {
+     "title": "To Kill a Mockingbird",
+     "author": "Harper Lee",
+     "isbn": "978-0-06-112008-4",
+     "genre": "Fiction",
+     "publisher": "J.B. Lippincott & Co.",
+     "publicationYear": 1960,
+     "pages": 324
+   }
+   ```
 
-### Postman Request Examples
+3. **Get All Books**
+   - Method: GET
+   - URL: `{{base_url}}/books`
 
-**1. Health Check**
-- Method: GET
-- URL: `{{base_url}}/`
+4. **Get Book by ID**
+   - Method: GET
+   - URL: `{{base_url}}/books/{{book_id}}`
 
-**2. Register Patient**
-- Method: POST
-- URL: `{{base_url}}/patients`
-- Headers: `Content-Type: application/json`
-- Body (raw JSON):
+5. **Update Book**
+   - Method: PUT
+   - URL: `{{base_url}}/books/{{book_id}}`
+   - Body (JSON):
+   ```json
+   {
+     "availableCopies": 10,
+     "status": "Available"
+   }
+   ```
+
+6. **Delete Book**
+   - Method: DELETE
+   - URL: `{{base_url}}/books/{{book_id}}`
+
+7. **Search by Title**
+   - Method: GET
+   - URL: `{{base_url}}/books/search?title=mockingbird`
+
+8. **Search by Author**
+   - Method: GET
+   - URL: `{{base_url}}/books/search?author=harper`
+
+### Environment Variables in Postman
+
+Create two environments:
+
+**Local Environment**:
+- `base_url`: `http://localhost:5001`
+
+**Production Environment**:
+- `base_url`: `https://your-app-name.onrender.com`
+
+## Sample Test Data
+
 ```json
-{
-  "fullName": "John Doe",
-  "email": "john.doe@example.com",
-  "phoneNumber": "+1234567890",
-  "age": 45,
-  "gender": "Male",
-  "disease": "Hypertension",
-  "doctorAssigned": "Dr. Sarah Smith",
-  "roomNumber": "A-101",
-  "patientType": "Inpatient"
-}
-```
-
-**3. Get All Patients**
-- Method: GET
-- URL: `{{base_url}}/patients`
-
-**4. Get Patient by ID**
-- Method: GET
-- URL: `{{base_url}}/patients/{{patient_id}}`
-- Note: Replace `{{patient_id}}` with an actual patient ID from a previous response
-
-**5. Update Patient**
-- Method: PUT
-- URL: `{{base_url}}/patients/{{patient_id}}`
-- Headers: `Content-Type: application/json`
-- Body (raw JSON):
-```json
-{
-  "status": "Discharged",
-  "roomNumber": "B-205"
-}
-```
-
-**6. Delete Patient**
-- Method: DELETE
-- URL: `{{base_url}}/patients/{{patient_id}}`
-
-**7. Search by Name**
-- Method: GET
-- URL: `{{base_url}}/patients/search?name=john`
-
-**8. Search by Disease**
-- Method: GET
-- URL: `{{base_url}}/patients/search?disease=diabetes`
-
-**9. Combined Search**
-- Method: GET
-- URL: `{{base_url}}/patients/search?name=john&disease=hypertension`
-
-### Testing Workflow
-
-1. Start with the Health Check to verify the API is running
-2. Register 3-5 patients using the sample data below
-3. Get all patients to verify they were created
-4. Get a specific patient by ID
-5. Update a patient's status or room number
-6. Search for patients by name or disease
-7. Delete a patient
-8. Verify deletion by trying to get the deleted patient (should return 404)
-
-## Example Test Data
-
-Use these sample patients for testing:
-
-**Patient 1:**
-```json
-{
-  "fullName": "John Doe",
-  "email": "john.doe@example.com",
-  "phoneNumber": "+1234567890",
-  "age": 45,
-  "gender": "Male",
-  "disease": "Hypertension",
-  "doctorAssigned": "Dr. Sarah Smith",
-  "roomNumber": "A-101",
-  "patientType": "Inpatient"
-}
-```
-
-**Patient 2:**
-```json
-{
-  "fullName": "Jane Smith",
-  "email": "jane.smith@example.com",
-  "phoneNumber": "+1987654321",
-  "age": 32,
-  "gender": "Female",
-  "disease": "Diabetes",
-  "doctorAssigned": "Dr. Michael Johnson",
-  "roomNumber": "B-205",
-  "patientType": "Outpatient"
-}
-```
-
-**Patient 3:**
-```json
-{
-  "fullName": "Robert Brown",
-  "email": "robert.brown@example.com",
-  "phoneNumber": "+1122334455",
-  "age": 67,
-  "gender": "Male",
-  "disease": "Arthritis",
-  "doctorAssigned": "Dr. Emily Davis",
-  "roomNumber": "C-310",
-  "patientType": "Inpatient"
-}
-```
-
-**Patient 4:**
-```json
-{
-  "fullName": "Maria Garcia",
-  "email": "maria.garcia@example.com",
-  "phoneNumber": "+1555666777",
-  "age": 28,
-  "gender": "Female",
-  "disease": "Asthma",
-  "doctorAssigned": "Dr. James Wilson",
-  "roomNumber": "A-205",
-  "patientType": "Outpatient"
-}
-```
-
-**Patient 5:**
-```json
-{
-  "fullName": "David Lee",
-  "email": "david.lee@example.com",
-  "phoneNumber": "+1999888777",
-  "age": 54,
-  "gender": "Male",
-  "disease": "Heart Disease",
-  "doctorAssigned": "Dr. Sarah Smith",
-  "roomNumber": "D-101",
-  "patientType": "Inpatient"
-}
+[
+  {
+    "title": "1984",
+    "author": "George Orwell",
+    "isbn": "978-0-452-28423-4",
+    "genre": "Dystopian Fiction",
+    "publisher": "Secker & Warburg",
+    "publicationYear": 1949,
+    "pages": 328,
+    "availableCopies": 8,
+    "shelfLocation": "B-205"
+  },
+  {
+    "title": "Pride and Prejudice",
+    "author": "Jane Austen",
+    "isbn": "978-0-14-143951-8",
+    "genre": "Romance",
+    "publisher": "T. Egerton",
+    "publicationYear": 1813,
+    "pages": 432,
+    "availableCopies": 6,
+    "shelfLocation": "C-112"
+  },
+  {
+    "title": "The Catcher in the Rye",
+    "author": "J.D. Salinger",
+    "isbn": "978-0-316-76948-0",
+    "genre": "Fiction",
+    "publisher": "Little, Brown and Company",
+    "publicationYear": 1951,
+    "pages": 277,
+    "availableCopies": 4,
+    "shelfLocation": "A-308"
+  }
+]
 ```
 
 ## Project Structure
 
 ```
-hospital-patient-management-api/
+library-management-api/
 ├── config/
-│   └── db.js                    # MongoDB connection configuration
+│   └── db.js                    # MongoDB connection
 ├── controllers/
-│   └── patientController.js     # Patient CRUD operations logic
+│   └── bookController.js        # Book CRUD operations
 ├── models/
-│   └── patientModel.js          # Mongoose schema and model
+│   └── bookModel.js             # Mongoose book schema
 ├── routes/
-│   └── patientRoutes.js         # API endpoint definitions
+│   └── bookRoutes.js            # API route definitions
 ├── middleware/
-│   └── errorMiddleware.js       # Global error handling
+│   └── errorMiddleware.js       # Error handling
 ├── .env                         # Environment variables (not in git)
-├── .env.example                 # Environment variables template
+├── .env.example                 # Environment template
 ├── .gitignore                   # Git ignore rules
 ├── server.js                    # Application entry point
-├── package.json                 # Dependencies and scripts
+├── package.json                 # Dependencies
 └── README.md                    # Documentation
 ```
 
-## API Design Principles
+## HTTP Status Codes
 
-- RESTful architecture
-- Consistent JSON responses
-- Proper HTTP status codes
-- Comprehensive error handling
-- Input validation at schema level
-- Case-insensitive search functionality
-- Automatic timestamp management
+- **200 OK**: Successful GET, PUT, DELETE operations
+- **201 Created**: Successful POST operation
+- **400 Bad Request**: Invalid data or validation errors
+- **404 Not Found**: Resource not found
+- **500 Internal Server Error**: Server or database errors
 
 ## License
 
@@ -642,8 +469,8 @@ ISC
 
 ## Author
 
-Hospital Patient Management System Backend API
+Your Name
 
----
+## Support
 
-**Note**: This is a backend-only API designed for educational purposes and B.Tech practical examinations. For production use, consider adding authentication, authorization, rate limiting, and additional security measures.
+For issues and questions, please open an issue in the GitHub repository.
